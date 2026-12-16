@@ -30,7 +30,9 @@ the measured runs. A new
 `recipe/build/image/build-chain.sh` runs the whole image chain in dependency
 order, the README quick start calls it, every chain script fails with a clear
 message when its `FROM` base image has not been built yet, and CI now runs the
-hash preflights on every push.
+hash preflights on every push. CI also pins Python 3.12, the image's Python:
+the runner default moved to 3.14, where the pinned numpy has no wheel and is
+built from source, and the int4 quantization tests drift there.
 
 ## Licensing change
 
