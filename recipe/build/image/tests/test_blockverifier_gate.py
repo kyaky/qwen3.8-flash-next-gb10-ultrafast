@@ -482,7 +482,7 @@ def fill_window(case, req, draft_tokens_row, base_pos, valid_len=None,
     valid_len = K if valid_len is None else valid_len
     state_row = req if state_row is None else state_row
     case.expected_valid[req] = valid_len
-    case.input_ids[start] = first_token
+    case.input_ids[start] = lead_token_id
     for j in range(1, K + 1):
         case.input_ids[start + j] = (int(draft_tokens_row[j - 1])
                                      if j <= valid_len else -1)
