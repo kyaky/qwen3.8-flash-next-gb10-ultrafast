@@ -494,7 +494,11 @@ def test_bf16_store_roundtrip():
         check(np.array_equal(got, w), f"store round-trips bf16 values, got {got}")
 
 
-def test_safetensors_roundtrip(tmp="_iter4_st_test.safetensors"):
+def test_safetensors_roundtrip(tmp=None):
+    tmpdir = None
+    if tmp is None:
+        tmpdir = tempfile.mkdtemp(prefix="iter4_st_")
+        tmp = os.path.join(tmpdir, "_iter4_st_test.safetensors")
     t = {
         "a.qweight": np.arange(64, dtype=np.int32).reshape(8, 8),
         "a.scales": np.linspace(0, 1, 16, dtype=np.float16).reshape(2, 8),
@@ -513,6 +517,8 @@ def test_safetensors_roundtrip(tmp="_iter4_st_test.safetensors"):
         )
     finally:
         os.remove(tmp)
+        if tmpdir is not None:
+            os.rmdir(tmpdir)
 
 
 # --------------------------------------------------------------------------

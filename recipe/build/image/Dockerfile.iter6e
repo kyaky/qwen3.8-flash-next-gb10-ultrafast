@@ -34,12 +34,4 @@ RUN python3 /tmp/p2.py ${SP} && rm /tmp/p2.py
 COPY src/patch_embed_chunked_copy.py /tmp/p3.py
 RUN python3 /tmp/p3.py ${SP} && rm /tmp/p3.py
 
-RUN python3 - <<'PY'
-import ast
-for p in (
-    "/usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/fused_moe/routed_experts.py",
-    "/usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/vocab_parallel_embedding.py",
-):
-    ast.parse(open(p).read())
-print("loader patches parse OK")
-PY
+RUN python3 -c "import ast; [ast.parse(open(p).read()) for p in ('/usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/fused_moe/routed_experts.py', '/usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/vocab_parallel_embedding.py')]; print('loader patches parse OK')"

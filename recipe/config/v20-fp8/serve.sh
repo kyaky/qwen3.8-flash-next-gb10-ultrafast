@@ -177,7 +177,7 @@ PODMAN_RUN=(podman run -d --name "$NAME" \
   -v "$DRIVER_LIB_DIR/libnvidia-allocator.so.1:$DRIVER_LIB_DIR/libnvidia-allocator.so.1:ro" \
   -v "$DRIVER_LIB_DIR/libnvidia-cfg.so.1:$DRIVER_LIB_DIR/libnvidia-cfg.so.1:ro" \
   --userns=keep-id -v "$HOME/gb10-podman-root:/root" --ipc=host -p "${PORT}:8000" \
-  -e "TRITON_LIBCUDA_PATH=$DRIVER_LIB_DIR" \
+  -e HOME=/root -e "TRITON_LIBCUDA_PATH=$DRIVER_LIB_DIR" \
   -v "$MODEL_DIR:/model:ro" -v "$TABLE_DIR:/ple-table:ro" \
   -e VLLM_PLE_MMAP=1 -e VLLM_PLE_MMAP_WORKERS="${WORKERS:-32}" -e VLLM_PLE_MMAP_PREWARM="$PREWARM" -e VLLM_PLE_MMAP_PREFETCH="${PLE_PREFETCH:-0}" \
   -e VLLM_PLE_MMAP_MADV_RANDOM="${PLE_MADV_RANDOM:-0}" \

@@ -33,6 +33,12 @@ if [ "$mode" = --print ]; then
   exit 0
 fi
 
+base='qwen38-flash-dgx:iter7b-20261013'
+docker image inspect "$base" >/dev/null 2>&1 || {
+  echo "base image $base is missing; build it first: bash recipe/build/image/build-iter7b.sh --run" >&2
+  echo '(or the whole chain at once: bash recipe/build/image/build-chain.sh --run)' >&2
+  exit 66
+}
 eval "$build_cmd"
 eval "$gate1_cmd"
 eval "$gate2_cmd"

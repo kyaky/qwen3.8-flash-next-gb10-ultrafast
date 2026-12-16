@@ -21,7 +21,7 @@ image="${IMAGE:-qwen38-flash-dgx:iter6d-20260910}"
 base="$(basename "$model_dir")"
 output="$(basename "$out_dir")"
 docker_common=(docker run --rm --network none --memory 8g --ipc=host
-  --user "$(id -u):$(id -g)" -e PYTHONDONTWRITEBYTECODE=1
+  --user "$(id -u):$(id -g)" --userns=keep-id -e PYTHONDONTWRITEBYTECODE=1
   -v "$here:/work:ro" -v "$models_root:/models" -w /work
   --entrypoint python3 "$image")
 build_args=(/work/build_int4side_model_dir.py --tier drafter-dense --group-size 32
@@ -36,7 +36,11 @@ if [ "$mode" = --print ]; then
 fi
 
 [ ! -e "$out_dir" ] || { echo "output already exists: $out_dir" >&2; exit 66; }
-docker image inspect "$image" >/dev/null || { echo "missing helper image: $image" >&2; exit 66; }
+docker image inspect "$image" >/dev/null 2>&1 || {
+  echo "helper image $image is missing; build it first: bash recipe/build/image/build.sh --run" >&2
+  echo '(or the whole image chain at once: bash recipe/build/image/build-chain.sh --run)' >&2
+  exit 66
+}
 [ -f "$model_dir/config.json" ] && [ -f "$model_dir/model.safetensors.index.json" ] && \
   [ -f "$model_dir/model_extra_tensors.safetensors" ] || {
   echo 'the base checkpoint is incomplete' >&2; exit 66;

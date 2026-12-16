@@ -72,12 +72,15 @@ hf download Saren/Qwen3.8-Flash-Next-ple-table-fp8 \
   --revision 50511b0a41aa1d34b8beb7e5d4bb06a0b650dc14 \
   --local-dir "$HOME/models/ple-table-fp8"
 
-# Build the pinned base image (iter7d), the patch-chain images up to the
-# verification-gate image (iter7g), then the T80 dense-MTP drafter directory.
-# The build scripts drive the container CLI (podman on this recipe's
-# validated path; the docker CLI also works via the podman-docker shim).
-bash recipe/build/image/build.sh --run
-bash recipe/build/image/build-iter7g.sh --run
+# Build the measured image chain end to end: the pinned base pair (iter6c,
+# iter6d), the patch-chain images (iter6e, iter7a, iter7b, iter7c, iter7d)
+# and the verification-gate image (iter7g), then the T80 dense-MTP drafter
+# directory. The build scripts drive the container CLI (podman on this
+# recipe's validated path; the docker CLI also works via the podman-docker
+# shim). build-chain.sh runs the chain in dependency order: the first two
+# stages carry source-hash preflights, every stage runs offline CPU gates,
+# and the chain stops at the first failure.
+bash recipe/build/image/build-chain.sh --run
 bash recipe/build/model/build.sh --run
 
 # Show the full container command, then start the v19a-w5 server (runs
@@ -231,7 +234,6 @@ Rootless podman notes (each hit live during the conversion):
 - **triton cannot find the mounted driver library**: triton reads `/sbin/ldconfig -p`, which is stale inside the image for runtime-mounted libs. Pass `TRITON_LIBCUDA_PATH=<dir-with-libcuda>` (wired in the launch scripts).
 - **The driver-library set must include the PTX JIT compiler** (`libnvidia-ptxjitcompiler.so.1`) plus nvvm/allocator/cfg, or the engine init fails with "PTX JIT compiler library not found" the first time a kernel needs JIT compilation. The launch scripts mount the full set.
 
-- **podman <5 with nvidia-ctk >= 1.20**: the generated CDI spec carries an `additionalGids` field that podman 4.x's parser rejects ("unresolvable CDI devices"). Strip it: `sudo sh -c 'sed "/additionalGids/d" /etc/cdi/nvidia.yaml > /etc/cdi/nvidia-fixed.yaml && mv /etc/cdi/nvidia-fixed.yaml /etc/cdi/nvidia.yaml'`, or upgrade to podman 5.
 - **cached_tokens reports zeros below one block**: on this hybrid architecture the prefix-cache accounting is granular to the 1,600-token mamba-aligned block; prompts shorter than one block always report cached 0 even when serving reuses them.
 - **First verify window keeps its own proposal width**: a request's first speculative window runs at its own first-proposal width (one-step lag), not the launch width; the gate harness asserts this (S1/S6) and it is expected behavior, not a defect.
 

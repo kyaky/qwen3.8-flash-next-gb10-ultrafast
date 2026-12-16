@@ -40,14 +40,16 @@ Dockerfile, starting from the digest-pinned public vLLM preview image.
 patches. Their 53 and 5 active instruction lines, respectively, match the
 supplied Dockerfiles. All 18 Docker `COPY` source files are present. Eleven
 base-clone source files are checked by MD5 before the script pulls anything.
-Ten are byte-identical to the staged clone. The eleventh,
-`patch_measure_draft_mass.py`, has only comments and docstrings sanitized; its
-release MD5 is `f9952df34874a2422ff8e291a772c2a9`, while its executable
-Python AST, including the embedded runtime module, matches the staged original.
-The byte-identical inputs include
-`draft_vocab_common.py` (`dc14044033fb18da264967699289c547`),
-`vllm_mtp_draft_vocab.py` (`c862ebecc496cdd4587461079c3d6f9b`) and
-`patch_short_conv_async_h2d.py` (`c9f6b5ad6558f185a412e90a0f96cc19`).
+Five are byte-identical to the staged clone (`draft_vocab_common.py`
+`dc14044033fb18da264967699289c547`, `vllm_mtp_draft_vocab.py`
+`c862ebecc496cdd4587461079c3d6f9b`, `patch_short_conv_async_h2d.py`
+`c9f6b5ad6558f185a412e90a0f96cc19`, `patch_step_profile.py`
+`37927ebc50d9989c91d95f4734f0902b`, `patch_measure_draft_mass.py`
+`f9952df34874a2422ff8e291a772c2a9`). Six carry publication comment and
+docstring edits with the executable Python AST preserved and verified against
+the staged originals: `vllm_ple_mmap.py`, `vllm_fp8_hybrid.py`,
+`patch_never_evict.py`, `mamba_utils_guarded.py`, `patch_hit_debug.py` and
+`patch_mamba_align_split.py`; their manifest values are the publication bytes.
 Both Dockerfiles and their vLLM-derived patches remain Apache-2.0.
 
 ```bash
@@ -59,15 +61,18 @@ bash recipe/build/image/build.sh --run
 the pull and two builds. `--run` executes them and runs the draft-vocabulary,
 block-retention and iteration-6 CPU image gates. The pre-R7 GEMV module and
 block-retention base manifest are also checked against
-release SHA-256 values before Docker work. The GEMV module's comments and
-docstrings were sanitized; its release SHA-256 is
-`9fc2a904fded1d03589e88fcb9e33abe27443a5ad51c5420562d538249412140`
-and its executable Python AST matches the staged original. The original
+release SHA-256 values before Docker work. The GEMV module is byte-identical
+to the staged original; its SHA-256 is
+`9fc2a904fded1d03589e88fcb9e33abe27443a5ad51c5420562d538249412140`. The original
 iter6c image was a local parent with ID beginning `sha256:302a7fd154c7`;
 the measured iter6d image ID was
 `sha256:fcb8086ccff2f2bb44ab4ff51881d30b13266d0eff6b9768e0d16201156a6716`.
 Those IDs identify the recorded builds. Source comments and docstrings were
-edited for publication; the executable Python AST was preserved.
+edited for publication; the executable Python AST was preserved. A rebuild
+from the publication bytes is functionally identical to that lineage (the
+divergence is comment- and docstring-only, AST-verified against the staged
+originals) and produces new image IDs; the recorded IDs remain the
+provenance record of the measured boots.
 The original Dockerfile chain includes the default-off measurement hook
 `patch_measure_draft_mass.py` and step profiler; they remain because removing
 those layers would change the measured lineage. The image uses the listed Docker `COPY` inputs.
@@ -78,10 +83,21 @@ The iter6d build report records a 14:01-14:04 UTC build-and-gate window,
 It recorded SHA-256 `74d3d571b30353e0bd06a4fdcfe3268f158d317d925e75b15bc6145c0056a792`
 for the original `patch_block_drop.py`, `a85ba0dc4b1258034415205e9f377b15a690507cdcaa0cb5135bbed87639ffba`
 for its CPU test, and `82cb112d4c4a85919132c60c3a7206687e935a9a198a9bdec55cd332cb2ff83c`
-for the base-file hash manifest. The release copies of these later patch and
-test scripts have publication-edited docstrings, so their whole-file hashes differ while executable Python AST is
-unchanged. The release pins above apply to the publication bytes.
+for the base-file hash manifest. The release manifest,
+`d87240dded980b5745c24190f65f33d72674bfba11b0c985de9a7cf9c2540cd3`, corrects
+its `v1/core/sched/scheduler.py` entry to the publication bytes of the iter6
+patch inserts; the other six entries are unchanged.
+The release copies of these later patch and test scripts have publication-edited
+docstrings; the release pins apply to the publication bytes.
 `patch_ple_rendezvous.py` is covered by the AST comparison and image tests.
+
+The full image chain for the v19a lines is built by
+`recipe/build/image/build-chain.sh`, which runs `build.sh` and the
+intermediate stages `build-iter6e.sh`, `build-iter7a.sh`, `build-iter7b.sh`,
+`build-iter7c.sh`, `build-iter7d.sh` and finally `build-iter7g.sh` in
+dependency order. The first two stages carry hash preflights and every stage
+runs offline CPU gates, and every stage fails with a clear message when its
+`FROM` base image has not been built yet.
 
 ## 3. Build and verify the T80 directory
 
